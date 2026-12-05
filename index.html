@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y.M Polythene</title>
+    <link rel="icon" type="image/png" href="./assets/images/logo1.png?v=3">
+    <link rel="shortcut icon" type="image/png" href="./assets/images/logo1.png?v=3">
+
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/calculator.css">
+    <!-- Dashboard Stylesheet -->
+    <link rel="stylesheet" href="./assets/css/dashboard.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="brand" href="#dashboard" aria-label="Y.M Polythene Dashboard">
+            <img class="brand-logo" id="brandLogo" src="./assets/images/logo2.png" alt="Y.M Polythene">
+            <span class="brand-text" id="brandText" hidden>Y.M Polythene</span>
+        </a>
+        <div class="right">
+            <div class="wrapper">
+                <nav>
+                    <a href="#dashboard" id="link-dashboard">Dashboard</a>
+                    <a href="#sales" id="link-1">Total Sales</a>
+                    <a href="#calculator" id="link-2">Calculator</a>
+                    <a href="#history" id="link-3">History</a>
+                    <a href="#other" id="link-4">Other</a>
+                </nav>
+            </div>
+            <button class="logout" id="logoutBtn" type="button">Logout</button>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- DASHBOARD -->
+        <section class="panel" id="dashboard">
+            <h1>Dashboard</h1>
+
+            <div class="pos">
+
+                <!-- LEFT: order details + bill -->
+                <div class="pos-main">
+
+                    <div class="box" id="orderDetail"></div>
+
+                    <div class="box" id="billBox">
+                        <h2>Issue bill</h2>
+
+                        <div class="bill-head">
+                            <div><span class="muted">Order number</span>
+                                <div class="bill-no" id="billNo"></div><span class="muted" id="billRef"></span>
+                            </div>
+                            <div><span class="muted">Date and time</span>
+                                <div class="bill-val" id="billDate"></div>
+                            </div>
+                            <div><span class="muted">Status</span>
+                                <div class="bill-val"><span class="tag pending" id="billStatus">Pending</span></div>
+                            </div>
+                            <div><span class="muted">Issued by</span>
+                                <div class="bill-val" id="issuerName"></div>
+                            </div>
+                        </div>
+
+                        <div class="picker">
+                            <label class="lbl">Item
+                                <select class="fld" id="pickItem"></select>
+                            </label>
+                            <div class="lbl">Quantity
+                                <div class="stp">
+                                    <button type="button" id="pickMinus" aria-label="Decrease">−</button>
+                                    <input type="number" id="pickQty" min="1" value="1" aria-label="Quantity">
+                                    <button type="button" id="pickPlus" aria-label="Increase">+</button>
+                                </div>
+                            </div>
+                            <div class="lbl">Price <b id="pickPrice"
+                                    style="font-size:1rem;color:var(--navy);padding:.4em 0">Rs. 0.00</b></div>
+                            <button type="button" class="btn primary" id="btnAdd">Add to bill</button>
+                            <button type="button" class="btn" id="btnNewItem">New menu item</button>
+                        </div>
+
+                        <div class="lines-wrap">
+                            <table class="lines">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="r">Unit price</th>
+                                        <th class="r">Quantity</th>
+                                        <th class="r">Amount</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lineBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="totals">
+                            <div><span>Subtotal</span><span id="tSub">Rs. 0.00</span></div>
+                            <div><label for="discount">Discount (Rs.)</label><input class="fld" id="discount"
+                                    type="number" min="0" step="0.01" placeholder="0.00"></div>
+                            <div class="grand"><span>Total</span><span id="tTotal">Rs. 0.00</span></div>
+                        </div>
+
+                        <div class="pay" id="paySection">
+                            <h2>Payment &amp; balance</h2>
+                            <div class="seg" role="group" aria-label="Payment method">
+                                <button type="button" data-pay="cash" aria-pressed="false">Cash</button>
+                                <button type="button" data-pay="card" aria-pressed="false">Card</button>
+                                <button type="button" data-pay="bank" aria-pressed="false">Bank Transfer</button>
+                            </div>
+                            <div class="pay-sum">
+                                <div><span>Bill total</span><b id="pTotal">Rs. 0.00</b></div>
+                                <div><span>Payment method</span><b id="pMethod">Not selected</b></div>
+                                <div><span>Amount received</span><b id="pRecv">Rs. 0.00</b></div>
+                                <div class="bal"><span>Balance to return</span><b id="pBal">Rs. 0.00</b></div>
+                            </div>
+                            <div class="pay-hint" id="payHint" role="status"></div>
+                            <button type="button" class="btn" id="btnEditCash" hidden>Change cash amount</button>
+                        </div>
+
+                        <div class="actions">
+                            <button type="button" class="btn danger" id="btnClear">Clear bill</button>
+                            <button type="button" class="btn sky" id="btnPreview" disabled>Preview bill</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: online orders (25%) -->
+                <aside class="online" aria-label="Online orders">
+                    <div class="box">
+                        <div class="online-head">
+                            <h2>Online orders</h2><span class="count" id="orderCount">0</span>
+                        </div>
+                        <div id="orderList"></div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Add menu item -->
+            <dialog id="dlgItem">
+                <form class="dlg" id="pinForm" method="dialog" autocomplete="off">
+                    <h2>Owner PIN required</h2>
+                    <p class="muted" style="margin:0">Enter the owner's PIN to add a new menu item.</p>
+                    <div class="theft" id="pinAlert" role="alert" hidden></div>
+                    <label class="lbl">PIN <input class="fld" id="pinIn" type="password" inputmode="numeric"
+                            autocomplete="off" required></label>
+                    <div class="actions">
+                        <button type="button" class="btn" data-close>Cancel</button>
+                        <button type="submit" class="btn primary" id="pinGo">Verify PIN</button>
+                    </div>
+                </form>
+                <form class="dlg" id="newItemForm" method="dialog" hidden>
+                    <h2>Add menu item</h2>
+                    <label class="lbl">Item name <input class="fld" id="niName" required
+                            placeholder="e.g. Zip-lock bag (100 pcs)"></label>
+                    <label class="lbl">Price (Rs.) <input class="fld" id="niPrice" type="number" min="0" step="0.01"
+                            required></label>
+                    <div class="actions">
+                        <button type="button" class="btn" data-close>Cancel</button>
+                        <button type="submit" class="btn primary">Save item</button>
+                    </div>
+                </form>
+            </dialog>
+
+            <!-- Cash received -->
+            <dialog id="dlgCash">
+                <form class="dlg" id="cashForm" method="dialog" autocomplete="off">
+                    <h2>Cash payment</h2>
+                    <div class="pay-sum">
+                        <div><span>Bill total</span><b id="cashTotal"></b></div>
+                    </div>
+                    <label class="lbl">Cash received from customer (Rs.)
+                        <input class="fld" id="cashIn" type="number" min="0" step="0.01" inputmode="decimal" required>
+                    </label>
+                    <button type="button" class="btn" id="cashExact">Exact amount</button>
+                    <div class="pay-sum">
+                        <div class="bal"><span>Balance to return</span><b id="cashBal">Rs. 0.00</b></div>
+                    </div>
+                    <div class="theft" id="cashErr" role="alert" hidden></div>
+                    <div class="actions">
+                        <button type="button" class="btn" data-close>Cancel</button>
+                        <button type="submit" class="btn primary" id="cashOk" disabled>Confirm cash</button>
+                    </div>
+                </form>
+            </dialog>
+
+            <!-- Bill preview -->
+            <dialog id="dlgPreview" style="width:min(94vw,400px)">
+                <div class="dlg">
+                    <h2>Bill preview</h2>
+                    <div class="paper-wrap" id="previewPaper"></div>
+                    <div class="actions">
+                        <button type="button" class="btn" data-close>Back to edit</button>
+                        <button type="button" class="btn primary" id="btnPrint">Print bill</button>
+                    </div>
+                </div>
+            </dialog>
+        </section>
+
+        <section class="panel" id="sales">
+            <h1>Total Sales</h1>
+            <p>This page is for the total sales of Y.M Polythene. Sales details and totals will be shown here.</p>
+        </section>
+
+        <section class="panel" id="calculator">
+            <h1>Calculator</h1>
+            <div class="calc" id="calc">
+                <div class="calc-display">
+                    <div class="calc-top">
+                        <button class="calc-back" data-key="back" type="button" aria-label="Delete last entry">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
+                                <path d="m17 9-5 6M12 9l5 6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="calc-expr" aria-label="Expression"></div>
+                    <div class="calc-result" aria-live="polite" title="Tap to copy">0</div>
+                    <span class="calc-toast" role="status"></span>
+                </div>
+                <div class="calc-keys">
+                    <button class="calc-key ac" data-key="ac" type="button">AC</button>
+                    <button class="calc-key " data-key="(" type="button">(</button>
+                    <button class="calc-key " data-key=")" type="button">)</button>
+                    <button class="calc-key op" data-key="÷" type="button">÷</button>
+                    <button class="calc-key num" data-key="7" type="button">7</button>
+                    <button class="calc-key num" data-key="8" type="button">8</button>
+                    <button class="calc-key num" data-key="9" type="button">9</button>
+                    <button class="calc-key op" data-key="×" type="button">×</button>
+                    <button class="calc-key num" data-key="4" type="button">4</button>
+                    <button class="calc-key num" data-key="5" type="button">5</button>
+                    <button class="calc-key num" data-key="6" type="button">6</button>
+                    <button class="calc-key op" data-key="−" type="button">−</button>
+                    <button class="calc-key num" data-key="1" type="button">1</button>
+                    <button class="calc-key num" data-key="2" type="button">2</button>
+                    <button class="calc-key num" data-key="3" type="button">3</button>
+                    <button class="calc-key op" data-key="+" type="button">+</button>
+                    <button class="calc-key num" data-key="0" type="button">0</button>
+                    <button class="calc-key num" data-key="." type="button">.</button>
+                    <button class="calc-key " data-key="%" type="button">%</button>
+                    <button class="calc-key eq" data-key="eq" type="button">=</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="history">
+            <h1>History</h1>
+            <p>This page is for the history. Past records will be shown here.</p>
+        </section>
+
+        <section class="panel" id="other">
+            <h1>Other</h1>
+            <p>This page is for other information about Y.M Polythene.</p>
+        </section>
+
+        <section class="panel" id="loggedout">
+            <h1>Logged out</h1>
+            <p>You have been logged out of Y.M Polythene.</p>
+            <p><a class="back" href="#dashboard">Back to Dashboard</a></p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>
+            Designed by
+            <a href="https://kavinduakash.netlify.app" target="_blank" rel="noopener noreferrer" class="designer-link">
+                Kavindu Akash
+            </a>
+            on behalf of
+            <strong>Guruge Software Solutions</strong>.
+        </p>
+    </footer>
+
+    <div id="toast" role="status"></div>
+    <div id="printArea"></div>
+
+    <script type="module" src="./assets/js/script.js"></script>
+    <script src="./assets/js/calculator.js"></script>
+    <script type="module" src="./assets/js/dashboard.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,383 @@
+@import url('https://fonts.bunny.net/css?family=poppins:400,500,600');
+
+@layer base, demo;
+
+/* =====================================
+   NAVIGATION DESIGN
+===================================== */
+
+@layer demo {
+
+  :root {
+    --nav-indicator-hover: rgba(255, 255, 255, .14);
+    --nav-indicator-active: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    --nav-bg: #0b2a4a;
+    --nav-link-color: #e6f1fb;
+    --nav-link-color-active: #ffffff;
+    --nav-padding: 5px;
+    --nav-border-radius: 999vw;
+    --nav-trans-duration: 700ms;
+    --nav-trans-easing: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .wrapper {
+    position: relative;
+    border-radius: var(--nav-border-radius);
+    isolation: isolate;
+    width: fit-content;
+    padding: var(--nav-padding);
+    background-color: var(--nav-bg);
+    box-shadow: 0 6px 18px rgba(11, 42, 74, .22);
+  }
+
+  .wrapper::before,
+  .wrapper::after {
+    content: '';
+    position: absolute;
+    top: anchor(top);
+    left: anchor(left);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    z-index: -1;
+    background: var(--nav-indicator-hover);
+    transition: var(--nav-trans-duration) var(--nav-trans-easing);
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  .wrapper::before {
+    position-anchor: --hovered-option;
+  }
+
+  .wrapper::after {
+    background: var(--nav-indicator-active);
+    position-anchor: --active-option;
+  }
+
+  nav {
+    anchor-name: --hovered-option;
+    display: flex;
+    align-items: center;
+  }
+
+  nav > a {
+    display: block;
+    padding: .55em 1.1em;
+    text-decoration: none;
+    color: var(--nav-link-color);
+    font-size: .95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 150ms ease-in-out;
+  }
+
+  nav > a:hover {
+    anchor-name: --hovered-option;
+  }
+}
+
+
+/* =====================================
+   ACTIVE NAVIGATION LINK
+   DASHBOARD FIX INCLUDED
+===================================== */
+
+body:has(:target#dashboard) nav > a[href="#dashboard"],
+body:has(:target#sales) nav > a[href="#sales"],
+body:has(:target#calculator) nav > a[href="#calculator"],
+body:has(:target#history) nav > a[href="#history"],
+body:has(:target#other) nav > a[href="#other"] {
+
+  anchor-name: --active-option;
+  color: var(--nav-link-color-active);
+}
+
+
+/* =====================================
+   GENERAL BASE DESIGN
+===================================== */
+
+@layer base {
+
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    color-scheme: light;
+
+    --navy: #0b2a4a;
+    --blue: #0ea5e9;
+    --ink: #1e2a38;
+    --muted: #5b6b7c;
+    --line: #e3edf5;
+    --tint: #f3f8fc;
+  }
+
+  body {
+    background: #ffffff;
+    color: var(--ink);
+    min-height: 100svh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: "Poppins", system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+
+  /* =====================================
+     HEADER
+  ===================================== */
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 2rem;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 4px 20px rgba(11, 42, 74, .05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+.brand-logo {
+    height: 85px;
+    width: auto;
+    max-width: 260px;
+    object-fit: contain;
+    display: block;
+}
+
+/* Keep logo smaller on mobile */
+@media (max-width: 800px) {
+    .brand-logo {
+        height: 60px;
+    }
+}
+
+  .brand-text {
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: var(--navy);
+  }
+
+
+  /* =====================================
+     RIGHT SIDE MENU
+  ===================================== */
+
+  .right {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+  }
+
+
+  /* =====================================
+     LOGOUT BUTTON
+  ===================================== */
+
+  .logout {
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: .6em 1.3em;
+    border-radius: 999vw;
+    border: 1.5px solid #e11d48;
+    background: transparent;
+    color: #e11d48;
+    transition: background .2s, color .2s, transform .1s;
+  }
+
+  .logout:hover {
+    background: #e11d48;
+    color: #fff;
+  }
+
+  .logout:active {
+    transform: scale(.97);
+  }
+
+
+  /* =====================================
+     MAIN CONTENT / PAGE SECTIONS
+  ===================================== */
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3.5rem 2rem;
+  }
+
+  .panel {
+    display: none;
+    animation: fade .5s ease;
+  }
+
+  .panel:target {
+    display: block;
+  }
+
+  /* Show Dashboard by default when no section is selected */
+  body:not(:has(.panel:target)) #dashboard {
+    display: block;
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+
+  /* =====================================
+     HEADINGS
+  ===================================== */
+
+  h1 {
+    font-weight: 600;
+    font-size: 2rem;
+    margin: 0 0 1.2rem;
+    color: var(--navy);
+  }
+
+  h1::after {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 4px;
+    margin-top: .5rem;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #38bdf8, #0b2a4a);
+  }
+
+  p {
+    margin: 0 0 1rem;
+    color: var(--muted);
+  }
+
+  .panel p:first-of-type {
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+  }
+
+
+  /* =====================================
+     BACK LINK
+  ===================================== */
+
+  .back {
+    color: var(--blue);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    text-decoration: underline;
+  }
+
+
+  /* =====================================
+     FOOTER
+  ===================================== */
+
+  footer {
+    text-align: center;
+    padding: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+  }
+
+  footer p {
+    margin: 0;
+  }
+
+
+  /* =====================================
+     RESPONSIVE DESIGN
+  ===================================== */
+
+  @media (max-width: 800px) {
+
+    .topbar {
+      flex-direction: column;
+      padding: .75rem 1rem;
+    }
+
+    .right {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    nav > a {
+      font-size: .85rem;
+      padding: .5em .8em;
+    }
+
+    .brand-logo {
+      height: 48px;
+    }
+
+    main {
+      padding: 2rem 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+
+    .wrapper {
+      max-width: 100%;
+      width: 100%;
+    }
+
+    nav {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    nav > a {
+      font-size: .78rem;
+      padding: .5em .65em;
+    }
+
+    .right {
+      width: 100%;
+    }
+
+  }
+
+}
+
+.designer-link {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.designer-link:hover {
+    color: #0ea5e9;
+    text-decoration: underline;
+    cursor: pointer;
+}
