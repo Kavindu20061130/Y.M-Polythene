@@ -32,7 +32,7 @@ body:has(#dashboard:target) main { max-width: 1500px; padding-top: 1.5rem; }
 .stp input { width: 3.4rem; border: 0; text-align: center; font: inherit; font-weight: 500; padding: .45em 0; -moz-appearance: textfield; }
 .stp input::-webkit-outer-spin-button, .stp input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
-/* online orders (right 25%) */
+/* online orders */
 .online { position: sticky; top: 7.5rem; max-height: calc(100svh - 9rem); display: flex; flex-direction: column; }
 .online .box { display: flex; flex-direction: column; min-height: 0; padding: 1rem; }
 .online-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
@@ -61,7 +61,8 @@ body:has(#dashboard:target) main { max-width: 1500px; padding-top: 1.5rem; }
 .bill-head { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .bill-no { font-size: 1.25rem; font-weight: 600; color: var(--navy); line-height: 1.3; }
 .picker { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; margin-bottom: 1rem; }
-.picker .lbl:first-child { flex: 1 1 220px; }
+.picker .lbl:first-child, .picker-item-lbl { flex: 1 1 220px; }
+.picker-item-lbl > label { font-size: .8rem; font-weight: 500; color: var(--muted); }
 .lines { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .lines th { text-align: left; font-weight: 500; color: var(--muted); font-size: .8rem; padding: .4rem .5rem; border-bottom: 1px solid var(--line); }
 .lines td { padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -82,7 +83,7 @@ dialog::backdrop { background: rgba(11, 42, 74, .5); }
 .dlg .actions { margin-top: .4rem; }
 .paper-wrap { background: #e9f0f6; padding: 1rem; max-height: 62svh; overflow-y: auto; }
 
-/* thermal receipt (80mm) */
+/* thermal receipt */
 .receipt { width: 302px; margin: 0 auto; background: #fff; color: #000; padding: 12px 10px; font: 12px/1.45 "Courier New", monospace; }
 .receipt h3 { margin: 0; font-size: 16px; text-align: center; }
 .receipt .c { text-align: center; }
@@ -127,10 +128,60 @@ dialog::backdrop { background: rgba(11, 42, 74, .5); }
 .pay-hint { font-size: .86rem; color: #92400e; min-height: 1.2em; }
 .pay-hint.ok { color: #166534; }
 .pay > .btn { justify-self: start; }
-/* online orders: extra states */
 .noname { color: #e11d48 !important; }
 .tag.unknown { background: #e5e7eb; color: #374151; }
 .ord-msg { grid-column: 1 / -1; }
-
-/* online orders: always-visible scrollbar */
 #orderList { overflow-y: scroll; min-height: 0; padding-right: .4rem; scrollbar-width: auto; scrollbar-color: #38bdf8 #e3edf5; }
+
+/* ===== ITEM COMBOBOX (type + select + clear button) ===== */
+.combo { position: relative; }
+.combo .fld { padding-right: 2.5rem; }
+
+.combo-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.75rem;
+  height: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: background .15s, color .15s, transform .1s;
+}
+.combo-clear:hover { background: #e2e8f0; color: #0f172a; }
+.combo-clear:active { transform: translateY(-50%) scale(.92); }
+.combo-clear:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.combo-clear[hidden] { display: none !important; }
+
+.combo-list {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);
+  max-height: 260px; overflow-y: auto; background: #fff;
+  border: 1px solid #d7dee8; border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(16, 32, 52, .12);
+}
+.combo-opt {
+  display: flex; justify-content: space-between; gap: 10px; width: 100%;
+  padding: 10px 12px; border: 0; background: transparent; text-align: left;
+  cursor: pointer; font: inherit; color: inherit;
+}
+.combo-opt:hover, .combo-opt:focus, .combo-opt.active { background: #f1f6fc; }
+.combo-name { font-weight: 600; }
+.combo-meta { color: #6b7a8f; font-size: .85rem; white-space: nowrap; }
+.combo-code { font-family: ui-monospace, monospace; }
+.combo-warn { color: #c0392b; font-weight: 600; }
+.combo-empty { padding: 10px 12px; color: #6b7a8f; }
+.combo-warn { margin: .5rem 0 0; padding: .6rem .75rem; border-radius: 8px; background: #fff3f2; border: 1px solid #f3c2bd; color: #a01e12; }
+
+
+
+

@@ -1,0 +1,825 @@
+/* ===== TOTAL SALES — MATCHES DASHBOARD UI (v3) =====
+   Uses the same variables as style.css / dashboard.css:
+   --navy  --blue  --ink  --muted  --line  --tint   (Poppins font is inherited)
+   Same boxes, borders, radius, spacing and button styles as the Dashboard.
+   Pie chart card is optional: layout adapts if it is not in the HTML. */
+
+/* 1. PAGE WIDTH — same as Dashboard (scoped, so other pages are not touched) */
+body:has(#sales:target) main {
+    max-width: 1500px;
+    padding-top: 1.5rem;
+}
+
+#sales h1 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* ---------- ENTRANCE ANIMATIONS ---------- */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes slideOpen {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.25); opacity: .7; }
+}
+
+#sales > * { animation: rise .45s ease both; }
+#sales > :nth-child(2) { animation-delay: .05s; }
+#sales > :nth-child(3) { animation-delay: .10s; }
+#sales > :nth-child(4) { animation-delay: .15s; }
+#sales > :nth-child(5) { animation-delay: .20s; }
+#sales > :nth-child(6) { animation-delay: .25s; }
+#sales > :nth-child(7) { animation-delay: .30s; }
+#sales > :nth-child(8) { animation-delay: .35s; }
+
+/* 2. AUTO-RESET TIMER (slim banner) */
+.reset-timer-bar {
+    margin-bottom: 1.25rem;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 14px;
+    padding: .85rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .8rem;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .2s, transform .1s;
+}
+
+.reset-timer-bar:hover {
+    border-color: var(--blue);
+    box-shadow: 0 6px 18px rgba(14, 165, 233, .15);
+}
+
+.reset-timer-bar:active { transform: scale(.995); }
+.reset-timer-bar:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
+.reset-timer-left { display: flex; align-items: center; gap: .9rem; }
+
+.reset-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 5px rgba(14, 165, 233, .22);
+    animation: pulseDot 1.5s infinite;
+    flex-shrink: 0;
+}
+
+.reset-title { font-weight: 600; color: var(--navy); font-size: .95rem; line-height: 1.4; }
+.reset-sub   { font-size: .8rem; color: var(--muted); }
+
+.reset-timer-right {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    background: #fff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: .4rem .8rem;
+}
+
+.reset-label { font-size: .8rem; color: var(--muted); font-weight: 500; }
+
+.reset-countdown {
+    font-family: 'Courier New', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0369a1;
+    letter-spacing: .04em;
+    min-width: 110px;
+    text-align: right;
+}
+
+.reset-click-hint {
+    font-size: .75rem;
+    font-weight: 600;
+    color: #0369a1;
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    border-radius: 999px;
+    padding: .15em .8em;
+    white-space: nowrap;
+}
+
+/* 3. OVERVIEW: 4 KPI CARDS (+ optional pie card) */
+.sales-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+/* when the pie card exists: 2x2 cards + pie on the right */
+.sales-stats-grid:has(.sales-pie-card) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(280px, .95fr);
+}
+
+.sales-stat-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--blue);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform .15s, box-shadow .2s, border-color .15s;
+}
+
+.sales-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #7dd3fc;
+    box-shadow: 0 10px 22px rgba(14, 165, 233, .13);
+}
+
+/* colour hints: pending = amber, completed = green (same colours as the status tags) */
+.sales-stat-card:nth-child(3) { border-left-color: #f59e0b; }
+.sales-stat-card:nth-child(4) { border-left-color: #22c55e; }
+
+.sales-stat-card .lbl {
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.sales-stat-card .val {
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-top: .15rem;
+}
+
+.sales-stat-card .sub-btn {
+    margin-top: .6rem;
+    align-self: flex-start;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 500;
+    padding: .3em .9em;
+    border-radius: 999px;
+    border: 1.5px solid var(--blue);
+    background: #f0f9ff;
+    color: #0369a1;
+    cursor: pointer;
+}
+.sales-stat-card .sub-btn:hover { background: #e0f2fe; }
+
+/* ---- PIE CHART CARD (looks like a Dashboard .box) ---- */
+@property --p {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+.sales-pie-card {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.pie-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .8rem;
+}
+
+.pie-title { font-size: 1.05rem; font-weight: 600; color: var(--navy); }
+
+.pie-total-chip {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 600;
+    padding: .1em .8em;
+    white-space: nowrap;
+}
+
+.pie-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+}
+
+.sales-pie {
+    --p: 0%;                                  /* pending share, set by script.js */
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: conic-gradient(#f59e0b 0 var(--p), #22c55e var(--p) 100%);
+    border: 6px solid #fff;
+    box-shadow: 0 0 0 1px var(--line), 0 8px 20px rgba(11, 42, 74, .12);
+    transition: --p .8s ease, transform .3s ease;
+}
+
+.sales-pie-card:hover .sales-pie { transform: scale(1.04) rotate(-4deg); }
+
+/* beats the Dashboard's global ".empty" box style */
+.sales-pie.empty {
+    padding: 0;
+    border: 6px solid #fff;
+    border-radius: 50%;
+    background: #e3edf5;
+}
+
+.pie-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: .55rem;
+    min-width: 150px;
+}
+
+.pie-legend li {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    align-items: center;
+    column-gap: .6rem;
+    padding: .5rem .75rem;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color .15s, transform .15s;
+}
+
+.pie-legend li:hover { border-color: #7dd3fc; transform: translateX(3px); }
+
+.pie-legend .dot { width: 12px; height: 12px; border-radius: 50%; }
+.pie-legend .dot.pending   { background: #f59e0b; }
+.pie-legend .dot.completed { background: #22c55e; }
+
+.pie-legend b { color: var(--navy); font-weight: 600; }
+
+.pie-legend em {
+    grid-column: 2 / 4;
+    font-style: normal;
+    font-size: .76rem;
+    color: var(--muted);
+}
+
+/* 4. SEARCH / FILTER BOX */
+.sales-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    align-items: flex-end;
+    margin-bottom: 1rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+}
+
+.sales-controls .lbl { display: grid; gap: .25rem; font-size: .8rem; font-weight: 500; color: var(--muted); }
+.sales-search-wrap { flex: 1 1 260px; min-width: 220px; }
+.sales-controls .fld { transition: border-color .15s, box-shadow .15s; }
+
+.sales-controls .fld:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .18);
+}
+
+/* 5. ACTION BUTTONS (uses the Dashboard .btn styles) */
+.sales-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.1rem;
+}
+
+.sales-action-group { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+#sales .btn { transition: background .15s, color .15s, transform .12s, box-shadow .15s; }
+#sales .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(11, 42, 74, .12); }
+#sales .btn:active { transform: scale(.97); box-shadow: none; }
+
+/* ---- DELETE BUTTONS (Processing orders only) ---- */
+.sales-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s, transform .08s;
+    white-space: nowrap;
+}
+
+.sales-delete-btn:hover,
+.sales-delete-btn:focus-visible {
+    background: #fee2e2;
+    border-color: #f87171;
+    color: #991b1b;
+    outline: none;
+}
+
+.sales-delete-btn:active { transform: scale(.96); }
+
+.sales-delete-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* "Delete All Processing" sits in the action bar — slightly stronger emphasis */
+.sales-action-bar .sales-delete-btn {
+    padding: .55em 1em;
+    font-size: .85rem;
+}
+
+/* delete button row inside an opened order card */
+.sales-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+}
+
+/* 6. TODAY'S ORDERS LIST (same look as Dashboard online-order cards) */
+.sales-main { margin-bottom: 1.25rem; }
+.sales-main .muted { margin-bottom: .7rem; }
+
+.sales-list { display: grid; gap: .6rem; }
+
+.sales-card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: rise .3s ease both;
+    transition: border-color .15s, box-shadow .2s;
+}
+
+.sales-card:nth-child(2) { animation-delay: .04s; }
+.sales-card:nth-child(3) { animation-delay: .08s; }
+.sales-card:nth-child(4) { animation-delay: .12s; }
+.sales-card:nth-child(5) { animation-delay: .16s; }
+
+.sales-card:hover { border-color: #7dd3fc; }
+
+.sales-card.open {
+    border-color: var(--blue);
+    box-shadow: 0 8px 22px rgba(14, 165, 233, .13);
+}
+
+.sales-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem;
+    padding: .8rem 1.1rem;
+    cursor: pointer;
+    user-select: none;
+    background: #fff;
+    transition: background .15s;
+}
+
+.sales-card-head:hover { background: var(--tint); }
+.sales-card.open .sales-card-head { background: #f0f9ff; }
+.sales-card-head:focus-visible { outline: 3px solid #38bdf8; outline-offset: -3px; }
+
+.sales-order-no { font-weight: 600; color: var(--navy); font-size: .98rem; }
+.sales-meta { font-size: .82rem; color: var(--muted); }
+
+.sales-badges {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.sales-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    font-size: .7rem;
+    color: var(--muted);
+    transition: transform .25s, background .15s;
+}
+
+.sales-card-head:hover .sales-chevron { background: #e0f2fe; }
+.sales-card.open .sales-chevron { transform: rotate(180deg); background: #e0f2fe; }
+
+.sales-details {
+    display: none;
+    padding: 1rem 1.1rem 1.1rem;
+    border-top: 1px solid var(--line);
+    background: #fff;
+}
+
+.sales-card.open .sales-details { display: block !important; animation: slideOpen .25s ease; }
+
+/* item table = Dashboard ".lines" */
+.sales-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+    margin-bottom: .9rem;
+}
+
+.sales-items-table th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: .8rem;
+    padding: .4rem .5rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.sales-items-table td {
+    padding: .5rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.sales-items-table tbody tr { transition: background .12s; }
+.sales-items-table tbody tr:hover { background: var(--tint); }
+.sales-items-table td.r, .sales-items-table th.r { text-align: right; white-space: nowrap; }
+
+/* summary = Dashboard ".pay-sum" */
+.sales-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: .5rem 1rem;
+    font-size: .9rem;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .8rem 1rem;
+}
+
+.sales-summary b { color: var(--navy); font-weight: 600; }
+
+/* 7. DATABASE STORAGE MONITOR (a Dashboard .box) */
+.db-monitor-bar {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+}
+
+.db-monitor-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem;
+    font-size: .88rem;
+    font-weight: 500;
+    color: var(--navy);
+    margin-bottom: .6rem;
+}
+
+.db-progress-track {
+    width: 100%;
+    height: 12px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.db-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0ea5e9, #22c55e);
+    border-radius: 999px;
+    transition: width .4s ease, background .3s ease;
+}
+
+.db-progress-fill.warn { background: linear-gradient(90deg, #f59e0b, #f97316); }
+.db-progress-fill.full { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+/* 8. OLD ORDER LIST INSIDE CLEANUP MODAL */
+.cleanup-old-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    max-height: 240px;
+    overflow-y: auto;
+    margin-bottom: .9rem;
+    padding-right: .3rem;
+}
+
+.cleanup-old-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .6rem .85rem;
+    background: var(--tint);
+    font-size: .88rem;
+    transition: border-color .15s;
+}
+.cleanup-old-item:hover { border-color: #7dd3fc; }
+
+.cleanup-old-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.cleanup-old-meta { color: var(--muted); font-size: .8rem; }
+
+/* 9. DATABASE FULL RED POPUP */
+#dbFullPopup {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: #dc2626;
+    color: #fff;
+    padding: .8rem 1.4rem;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(220, 38, 38, .45);
+    display: none;
+    align-items: center;
+    gap: .8rem;
+    font-weight: 500;
+    max-width: 94vw;
+}
+
+#dbFullPopup.show { display: flex; animation: rise .3s ease; }
+
+#dbFullPopup button {
+    background: rgba(255, 255, 255, .2);
+    border: 1px solid rgba(255, 255, 255, .5);
+    color: #fff;
+    border-radius: 8px;
+    padding: .25rem .8rem;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+#dbFullPopup button:hover { background: rgba(255, 255, 255, .35); }
+
+/* 10. CLEANUP MODAL POLISH */
+#dlgCleanupConfirm .pay-sum > div { padding: .3rem 0; border-bottom: 1px dashed var(--line); }
+#dlgCleanupConfirm .pay-sum > div:last-child { border-bottom: none; }
+#dlgCleanupConfirm .actions .btn { min-width: 140px; }
+
+/* 11. THERMAL RECEIPT PREVIEW & PRINT */
+.thermal-receipt {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    color: #000;
+    background: #fff;
+    padding: 12px;
+    width: 100%;
+    max-width: 72mm;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.thermal-receipt h3 { margin: 0 0 4px 0; font-size: 16px; text-align: center; }
+.thermal-receipt .c { text-align: center; }
+.thermal-receipt .rw { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
+.thermal-receipt .big { font-weight: 800; font-size: 14px; margin-top: 4px; }
+.thermal-receipt hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
+
+#thermalPrintArea { display: none; }
+
+@media print {
+    body.printing-thermal > *:not(#thermalPrintArea) { display: none !important; }
+    body.printing-thermal #thermalPrintArea {
+        display: block !important;
+        width: 72mm;
+        max-width: 100%;
+        margin: 0 auto;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 12px;
+        color: #000;
+        line-height: 1.35;
+    }
+    body.printing-thermal #thermalPrintArea .receipt h3 { margin: 0 0 4px 0; font-size: 16px; text-align: center; }
+    body.printing-thermal #thermalPrintArea .c { text-align: center; }
+    body.printing-thermal #thermalPrintArea .rw { display: flex; justify-content: space-between; gap: 8px; }
+    body.printing-thermal #thermalPrintArea .rw.big,
+    body.printing-thermal #thermalPrintArea .big { font-weight: 800; font-size: 14px; }
+    body.printing-thermal #thermalPrintArea hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
+}
+
+/* 12. RESPONSIVE (same 1000px breakpoint as the Dashboard) */
+@media (max-width: 1000px) {
+    .sales-stats-grid,
+    .sales-stats-grid:has(.sales-pie-card) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sales-pie-card { grid-column: 1 / -1; grid-row: auto; }
+}
+
+@media (max-width: 560px) {
+    .sales-stats-grid,
+    .sales-stats-grid:has(.sales-pie-card) { grid-template-columns: 1fr; }
+    .reset-timer-bar { flex-direction: column; align-items: flex-start; }
+    .reset-timer-right { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .sales-action-bar { flex-direction: column; align-items: stretch; }
+    .sales-action-group { flex-direction: column; }
+    #sales .btn,
+    .sales-action-bar .sales-delete-btn { width: 100%; }
+    .sales-card-head { padding: .7rem .85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #sales *, .sales-card, #dbFullPopup { animation: none !important; transition: none !important; }
+}
+
+/* ===== STAFF SALES SUMMARY CARD (in Total Sales) ===== */
+.sales-staff-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.sales-staff-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .75rem;
+}
+
+.sales-staff-item {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .75rem .9rem;
+    background: var(--tint);
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.sales-staff-item .s-name {
+    font-weight: 600;
+    color: var(--navy);
+    font-size: .95rem;
+}
+
+.sales-staff-item .s-id {
+    font-size: .75rem;
+    color: var(--muted);
+}
+
+.sales-staff-item .s-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .85rem;
+    margin-top: .35rem;
+}
+
+.sales-staff-item .s-meta b {
+    color: var(--navy);
+}
+
+.sales-staff-item .s-money {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 1.05rem;
+}
+
+/* ===== BEAUTIFUL NOTICE POPUP (replaces window.alert) ===== */
+.ym-notice-dialog {
+    border: none;
+    border-radius: 18px;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    box-shadow: 0 24px 60px rgba(11, 42, 74, .28);
+    animation: noticePop .28s cubic-bezier(.2, 1.2, .3, 1) both;
+}
+
+.ym-notice-dialog::backdrop {
+    background: rgba(11, 42, 74, .45);
+    backdrop-filter: blur(3px);
+    animation: noticeFade .2s ease both;
+}
+
+@keyframes noticePop {
+    from { opacity: 0; transform: translateY(18px) scale(.94); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes noticeFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.ym-notice {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.6rem 1.5rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .35rem;
+}
+
+.ym-notice-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    font-size: 1.7rem;
+    border-radius: 50%;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+    margin-bottom: .45rem;
+    box-shadow: 0 0 0 6px rgba(14, 165, 233, .09);
+}
+
+.ym-notice-dialog.is-warn .ym-notice-icon {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, .10);
+}
+
+.ym-notice-dialog.is-error .ym-notice-icon {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+    box-shadow: 0 0 0 6px rgba(220, 38, 38, .10);
+}
+
+.ym-notice h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.ym-notice-msg {
+    margin: .15rem 0 .2rem;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.5;
+    max-width: 34ch;
+}
+
+.ym-notice .actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: .6rem;
+    margin-top: .9rem;
+    padding: 0;
+    border: none;
+}
+
+.ym-notice .actions .btn {
+    min-width: 130px;
+    padding: .55em 1.2em;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ym-notice-dialog,
+    .ym-notice-dialog::backdrop { animation: none !important; }
+}

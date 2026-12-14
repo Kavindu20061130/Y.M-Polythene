@@ -3,53 +3,147 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
     <title>Y.M Polythene</title>
+    <script>
+        (function () {
+            var s = null;
+            try { s = JSON.parse(sessionStorage.getItem('ym_session')); } catch (e) { }
+            if (s && s.id && s.name && Date.now() - s.at < 43200000) {
+                window.YM_SESSION = { id: String(s.id), name: String(s.name) };
+            } else {
+                document.documentElement.classList.add('locked');
+            }
+        })();
+    </script>
     <link rel="icon" type="image/png" href="./assets/images/logo1.png?v=3">
     <link rel="shortcut icon" type="image/png" href="./assets/images/logo1.png?v=3">
 
     <link rel="stylesheet" href="./assets/css/style.css">
     <link rel="stylesheet" href="./assets/css/calculator.css">
-    <!-- Dashboard Stylesheet -->
     <link rel="stylesheet" href="./assets/css/dashboard.css">
+    <link rel="stylesheet" href="./assets/css/login.css">
+    <!-- Total Sales & Database Storage Stylesheet -->
+    <link rel="stylesheet" href="./assets/css/sales.css">
+
+    <style>
+        /* Clear button inside item combobox */
+        .combo { position: relative; }
+        .combo .fld { padding-right: 2.6rem; }
+        .combo-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.8rem;
+            height: 1.8rem;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 50%;
+            background: #eef2f7;
+            color: #334155;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+            z-index: 5;
+            transition: background .15s, color .15s, transform .1s;
+        }
+        .combo-clear:hover,
+        .combo-clear:focus-visible {
+            background: #cbd5e1;
+            color: #0f172a;
+            outline: none;
+        }
+        .combo-clear:active {
+            transform: translateY(-50%) scale(.92);
+        }
+    </style>
+
+    <!-- Mobile & tablet layer: must stay LAST so it can override the files above. Does nothing on desktop. -->
+    <link rel="stylesheet" href="./assets/css/mobile.css">
 </head>
 
 <body>
+    <!-- DATABASE FULL RED POPUP -->
+    <div id="dbFullPopup" role="alert" aria-live="assertive">
+        <span>⚠️ <b>DATABASE IS FULL!</b> Storage limit reached. Please clear old data immediately.</span>
+        <button type="button" id="dbFullClose">Dismiss</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginScreen">
+        <div class="login-wrap">
+            <section class="login-card" aria-labelledby="loginTitle">
+                <div class="login-brand">
+                    <img src="./assets/images/logo2.png" alt="Y.M Polythene"
+                        onerror="this.hidden=true;document.getElementById('loginBrandText').hidden=false">
+                    <span class="login-brand-text" id="loginBrandText" hidden>Y.M POLYTHENE</span>
+                </div>
+                <h1 id="loginTitle">Staff login</h1>
+                <p class="login-sub">Enter your staff name and password to open the POS.</p>
+                <form id="loginForm" novalidate>
+                    <div class="theft" id="loginErr" role="alert" hidden></div>
+                    <label class="lbl" for="staffName">Staff name
+                        <input class="fld" id="staffName" name="username" type="text" autocomplete="username"
+                            autocapitalize="off" spellcheck="false" required>
+                    </label>
+                    <label class="lbl" for="staffPw">Password
+                        <span class="pw">
+                            <input class="fld" id="staffPw" name="password" type="password"
+                                autocomplete="current-password" required>
+                            <button type="button" class="pw-toggle" id="pwToggle" aria-pressed="false"
+                                aria-controls="staffPw" aria-label="Show password">Show</button>
+                        </span>
+                    </label>
+                    <button type="submit" class="btn primary" id="loginBtn">Log in</button>
+                </form>
+            </section>
+        </div>
+        <p class="login-foot">Designed by
+            <a href="https://kavinduakash.netlify.app" target="_blank" rel="noopener noreferrer" class="designer-link">Kavindu Akash</a>
+            on behalf of <strong>Guruge Software Solutions</strong>.</p>
+    </div>
+
     <header class="topbar">
         <a class="brand" href="#dashboard" aria-label="Y.M Polythene Dashboard">
             <img class="brand-logo" id="brandLogo" src="./assets/images/logo2.png" alt="Y.M Polythene">
             <span class="brand-text" id="brandText" hidden>Y.M Polythene</span>
         </a>
-        <div class="right">
+        <div class="right" id="sideMenu">
+            <!-- Phone menu header (hidden on desktop) -->
+            <div class="drawer-head">
+                <span class="drawer-avatar" id="menuAvatar" aria-hidden="true">Y</span>
+                <span class="drawer-who"><span class="drawer-name" id="menuUserName">Y.M Polythene</span><span class="drawer-sub">Staff menu</span></span>
+                <button type="button" class="drawer-close" id="menuClose" aria-label="Close menu"></button>
+            </div>
             <div class="wrapper">
                 <nav>
                     <a href="#dashboard" id="link-dashboard">Dashboard</a>
                     <a href="#sales" id="link-1">Total Sales</a>
                     <a href="#calculator" id="link-2">Calculator</a>
-                    <a href="#history" id="link-3">History</a>
-                    <a href="#other" id="link-4">Other</a>
                 </nav>
             </div>
             <button class="logout" id="logoutBtn" type="button">Logout</button>
         </div>
+        <!-- Phone menu button + overlay (hidden on desktop) -->
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sideMenu" aria-expanded="false"></button>
+        <div class="drawer-backdrop" id="menuBackdrop" aria-hidden="true"></div>
     </header>
 
     <main>
-
         <!-- DASHBOARD -->
         <section class="panel" id="dashboard">
             <h1>Dashboard</h1>
-
             <div class="pos">
-
-                <!-- LEFT: order details + bill -->
                 <div class="pos-main">
-
                     <div class="box" id="orderDetail"></div>
-
                     <div class="box" id="billBox">
                         <h2>Issue bill</h2>
-
                         <div class="bill-head">
                             <div><span class="muted">Order number</span>
                                 <div class="bill-no" id="billNo"></div><span class="muted" id="billRef"></span>
@@ -65,45 +159,51 @@
                             </div>
                         </div>
 
-                        <div class="picker">
-                            <label class="lbl">Item
-                                <select class="fld" id="pickItem"></select>
+                        <!-- ===== CUSTOMER NAME COLUMN (ONLY FOR WALK-IN) ===== -->
+                        <div id="customerNameRow" style="margin: 0 0 1rem 0;">
+                            <label class="lbl" for="customerName" style="margin: 0; display: block;">
+                                Customer name <span style="font-weight:400; color:#6b7a8f;">(optional)</span>
+                                <input class="fld" id="customerName" type="text" placeholder="e.g. Saman Wijayanayaka" autocomplete="off" style="width:100%; margin-top: 0.3rem;">
                             </label>
-                            <div class="lbl">Quantity
-                                <div class="stp">
-                                    <button type="button" id="pickMinus" aria-label="Decrease">−</button>
-                                    <input type="number" id="pickQty" min="1" value="1" aria-label="Quantity">
-                                    <button type="button" id="pickPlus" aria-label="Increase">+</button>
+                        </div>
+                        <!-- ===== END CUSTOMER NAME COLUMN ===== -->
+
+                        <!-- ===== ITEM COMBOBOX (FIRESTORE "Item" COLLECTION) ===== -->
+                        <div class="picker">
+                            <div class="lbl picker-item-lbl">
+                                <label for="pickItemInput">Item</label>
+                                <div class="combo">
+                                    <input class="fld" id="pickItemInput" type="text" autocomplete="off"
+                                           placeholder="Search or select an item…" aria-autocomplete="list"
+                                           aria-controls="pickItemList" aria-expanded="false">
+                                    <button type="button" class="combo-clear" id="pickClear"
+                                            aria-label="Clear selected item" title="Clear selection">×</button>
+                                    <div class="combo-list" id="pickItemList" role="listbox" hidden></div>
                                 </div>
                             </div>
-                            <div class="lbl">Price <b id="pickPrice"
-                                    style="font-size:1rem;color:var(--navy);padding:.4em 0">Rs. 0.00</b></div>
-                            <button type="button" class="btn primary" id="btnAdd">Add to bill</button>
+
+                            <button type="button" class="btn primary" id="btnAdd" disabled>Add to bill</button>
                             <button type="button" class="btn" id="btnNewItem">New menu item</button>
                         </div>
+                        <div class="combo-warn" id="pickPriceWarn" hidden></div>
+                        <!-- ===== END ITEM COMBOBOX ===== -->
 
                         <div class="lines-wrap">
                             <table class="lines">
                                 <thead>
                                     <tr>
-                                        <th>Item</th>
-                                        <th class="r">Unit price</th>
-                                        <th class="r">Quantity</th>
-                                        <th class="r">Amount</th>
-                                        <th></th>
+                                        <th>Item</th><th class="r">Unit price</th><th class="r">Quantity</th>
+                                        <th class="r">Amount</th><th></th>
                                     </tr>
                                 </thead>
                                 <tbody id="lineBody"></tbody>
                             </table>
                         </div>
-
                         <div class="totals">
                             <div><span>Subtotal</span><span id="tSub">Rs. 0.00</span></div>
-                            <div><label for="discount">Discount (Rs.)</label><input class="fld" id="discount"
-                                    type="number" min="0" step="0.01" placeholder="0.00"></div>
+                            <div><label for="discount">Discount (Rs.)</label><input class="fld" id="discount" type="number" min="0" step="0.01" placeholder="0.00"></div>
                             <div class="grand"><span>Total</span><span id="tTotal">Rs. 0.00</span></div>
                         </div>
-
                         <div class="pay" id="paySection">
                             <h2>Payment &amp; balance</h2>
                             <div class="seg" role="group" aria-label="Payment method">
@@ -120,15 +220,12 @@
                             <div class="pay-hint" id="payHint" role="status"></div>
                             <button type="button" class="btn" id="btnEditCash" hidden>Change cash amount</button>
                         </div>
-
                         <div class="actions">
                             <button type="button" class="btn danger" id="btnClear">Clear bill</button>
                             <button type="button" class="btn sky" id="btnPreview" disabled>Preview bill</button>
                         </div>
                     </div>
                 </div>
-
-                <!-- RIGHT: online orders (25%) -->
                 <aside class="online" aria-label="Online orders">
                     <div class="box">
                         <div class="online-head">
@@ -139,14 +236,13 @@
                 </aside>
             </div>
 
-            <!-- Add menu item -->
+            <!-- Dialogs -->
             <dialog id="dlgItem">
                 <form class="dlg" id="pinForm" method="dialog" autocomplete="off">
                     <h2>Owner PIN required</h2>
                     <p class="muted" style="margin:0">Enter the owner's PIN to add a new menu item.</p>
                     <div class="theft" id="pinAlert" role="alert" hidden></div>
-                    <label class="lbl">PIN <input class="fld" id="pinIn" type="password" inputmode="numeric"
-                            autocomplete="off" required></label>
+                    <label class="lbl">PIN <input class="fld" id="pinIn" type="password" inputmode="numeric" autocomplete="off" required></label>
                     <div class="actions">
                         <button type="button" class="btn" data-close>Cancel</button>
                         <button type="submit" class="btn primary" id="pinGo">Verify PIN</button>
@@ -154,10 +250,8 @@
                 </form>
                 <form class="dlg" id="newItemForm" method="dialog" hidden>
                     <h2>Add menu item</h2>
-                    <label class="lbl">Item name <input class="fld" id="niName" required
-                            placeholder="e.g. Zip-lock bag (100 pcs)"></label>
-                    <label class="lbl">Price (Rs.) <input class="fld" id="niPrice" type="number" min="0" step="0.01"
-                            required></label>
+                    <label class="lbl">Item name <input class="fld" id="niName" required placeholder="e.g. Zip-lock bag (100 pcs)"></label>
+                    <label class="lbl">Price (Rs.) <input class="fld" id="niPrice" type="number" min="0" step="0.01" required></label>
                     <div class="actions">
                         <button type="button" class="btn" data-close>Cancel</button>
                         <button type="submit" class="btn primary">Save item</button>
@@ -165,20 +259,15 @@
                 </form>
             </dialog>
 
-            <!-- Cash received -->
             <dialog id="dlgCash">
                 <form class="dlg" id="cashForm" method="dialog" autocomplete="off">
                     <h2>Cash payment</h2>
-                    <div class="pay-sum">
-                        <div><span>Bill total</span><b id="cashTotal"></b></div>
-                    </div>
+                    <div class="pay-sum"><div><span>Bill total</span><b id="cashTotal"></b></div></div>
                     <label class="lbl">Cash received from customer (Rs.)
                         <input class="fld" id="cashIn" type="number" min="0" step="0.01" inputmode="decimal" required>
                     </label>
                     <button type="button" class="btn" id="cashExact">Exact amount</button>
-                    <div class="pay-sum">
-                        <div class="bal"><span>Balance to return</span><b id="cashBal">Rs. 0.00</b></div>
-                    </div>
+                    <div class="pay-sum"><div class="bal"><span>Balance to return</span><b id="cashBal">Rs. 0.00</b></div></div>
                     <div class="theft" id="cashErr" role="alert" hidden></div>
                     <div class="actions">
                         <button type="button" class="btn" data-close>Cancel</button>
@@ -187,22 +276,236 @@
                 </form>
             </dialog>
 
-            <!-- Bill preview -->
-            <dialog id="dlgPreview" style="width:min(94vw,400px)">
+            <!-- Bill Preview Dialog with Confirm / Ignore / Share / Print -->
+            <dialog id="dlgPreview" style="width:min(94vw,420px)">
                 <div class="dlg">
                     <h2>Bill preview</h2>
                     <div class="paper-wrap" id="previewPaper"></div>
-                    <div class="actions">
-                        <button type="button" class="btn" data-close>Back to edit</button>
+                    <div class="actions" style="flex-wrap:wrap; gap:8px;">
+                        <button type="button" class="btn" id="btnPreviewBack">Back to edit</button>
+                        <button type="button" class="btn danger" id="btnIgnoreBill">Ignore bill</button>
+                        <button type="button" class="btn sky" id="btnShareBill">Share</button>
+                        <button type="button" class="btn primary" id="btnConfirmBill">Confirm</button>
                         <button type="button" class="btn primary" id="btnPrint">Print bill</button>
+                    </div>
+                </div>
+            </dialog>
+
+            <!-- Confirm Exit Without Printing Popup -->
+            <dialog id="dlgNoBillConfirm" style="width:min(92vw,400px)">
+                <div class="dlg">
+                    <h2>Close without printing?</h2>
+                    <p class="muted" style="margin:0 0 .9rem">
+                        The bill has not been printed or shared yet. Do you want to close the preview without issuing the bill?
+                    </p>
+                    <div class="actions">
+                        <button type="button" class="btn" id="noBillCancel">Keep editing</button>
+                        <button type="button" class="btn danger" id="noBillConfirm">Yes, close without bill</button>
+                    </div>
+                </div>
+            </dialog>
+
+            <dialog id="dlgCompleted" style="width:min(94vw,450px)">
+                <div class="dlg">
+                    <h2>Order Completed</h2>
+                    <div class="theft" role="alert" style="margin-bottom:1rem;">
+                        <b>This order has already been completed.</b>
+                    </div>
+                    <div class="pay-sum">
+                        <div><span>Order Number</span><b id="compOrderNo"></b></div>
+                        <div><span>Customer Name</span><b id="compCustomer"></b></div>
+                        <div><span>Total Amount</span><b id="compTotal"></b></div>
+                        <div><span>Date of Order</span><b id="compDate"></b></div>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="btn primary" data-close>Close</button>
                     </div>
                 </div>
             </dialog>
         </section>
 
+        <!-- TOTAL SALES (ALL STAFF, SORT BY TIME, CASH DRAWER, TODAY'S REPORT & STORAGE MONITOR) -->
         <section class="panel" id="sales">
             <h1>Total Sales</h1>
-            <p>This page is for the total sales of Y.M Polythene. Sales details and totals will be shown here.</p>
+
+            <!-- SYSTEM AUTO-RESET COUNTDOWN TIMER (CLICKABLE) -->
+            <div class="reset-timer-bar" id="resetTimerBar" role="button" tabindex="0"
+                title="Click to view old orders and delete them" aria-label="Daily System Auto-Reset. Click to view old details and delete.">
+                <div class="reset-timer-left">
+                    <span class="reset-dot"></span>
+                    <div>
+                        <div class="reset-title">Daily System Auto-Reset (Orders &amp; Packs)</div>
+                        <div class="reset-sub" id="systemResetStatus">System resets automatically at 12:00 AM — click to view &amp; delete old orders</div>
+                    </div>
+                </div>
+                <div class="reset-timer-right">
+                    <span class="reset-label">Resets in:</span>
+                    <span class="reset-countdown" id="systemResetTimer">00h 00m 00s</span>
+                    <span class="reset-click-hint">View Old Orders</span>
+                </div>
+            </div>
+
+            <!-- Today's Stats -->
+            <div class="sales-stats-grid">
+                <div class="sales-stat-card">
+                    <div class="lbl">Today's Orders</div>
+                    <div class="val" id="statTotalOrders">0</div>
+                </div>
+                <div class="sales-stat-card">
+                    <div class="lbl">Today's Sales</div>
+                    <div class="val" id="statTotalSales">Rs. 0.00</div>
+                </div>
+                <div class="sales-stat-card">
+                    <div class="lbl">Pending / Processing</div>
+                    <div class="val" id="statPending">0</div>
+                </div>
+                <div class="sales-stat-card">
+                    <div class="lbl">Completed</div>
+                    <div class="val" id="statCompleted">0</div>
+                </div>
+
+                <!-- PIE CHART CARD -->
+                <div class="sales-pie-card">
+                    <div class="pie-head">
+                        <span class="pie-title">Order Status</span>
+                        <span class="pie-total-chip"><span id="pieTotal">0</span> orders</span>
+                    </div>
+                    <div class="pie-body">
+                        <div class="sales-pie" id="salesPie" role="img"
+                             aria-label="Pie chart of pending versus completed orders"></div>
+                        <ul class="pie-legend">
+                            <li>
+                                <span class="dot pending"></span>
+                                <span>Pending <b id="pieCountPending">0</b></span>
+                                <em id="piePctPending">0%</em>
+                            </li>
+                            <li>
+                                <span class="dot completed"></span>
+                                <span>Completed <b id="pieCountCompleted">0</b></span>
+                                <em id="piePctCompleted">0%</em>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Sales Summary Card -->
+            <div class="sales-staff-card" id="staffSummaryCard">
+                <div class="pie-head">
+                    <span class="pie-title">Staff Sales Summary</span>
+                    <span class="pie-total-chip">Live from Staff &amp; Orders</span>
+                </div>
+                <div class="sales-staff-list" id="staffSalesSummary">
+                    <div class="empty">Loading staff sales…</div>
+                </div>
+            </div>
+
+            <!-- Search, Sort by Time & Filters -->
+            <div class="sales-controls">
+                <label class="lbl sales-search-wrap">
+                    Search Today's Orders
+                    <input class="fld" id="salesSearch" type="search" placeholder="Search by ON-00000001, customer, staff...">
+                </label>
+                <label class="lbl">
+                    Sort By
+                    <select class="fld" id="salesSort">
+                        <option value="newest">Newest First (Time)</option>
+                        <option value="oldest">Oldest First (Time)</option>
+                        <option value="highest">Highest Total (Rs.)</option>
+                        <option value="lowest">Lowest Total (Rs.)</option>
+                        <option value="completedFirst">Completed First</option>
+                        <option value="processingFirst">Processing First</option>
+                        <option value="pendingFirst">Pending First</option>
+                        <option value="completedOnly">Completed Only</option>
+                        <option value="processingOnly">Processing Only</option>
+                        <option value="pendingOnly">Pending Only</option>
+                    </select>
+                </label>
+                <label class="lbl">
+                    Time From
+                    <input class="fld" id="salesTimeFrom" type="time">
+                </label>
+                <label class="lbl">
+                    Time To
+                    <input class="fld" id="salesTimeTo" type="time">
+                </label>
+                <button type="button" class="btn" id="salesTimeClear">Clear Time</button>
+            </div>
+
+            <!-- Dedicated Action Bar -->
+            <div class="sales-action-bar">
+                <div class="sales-action-group">
+                    <button type="button" class="btn primary" id="btnCashDrawer">Orders Breakdown</button>
+                    <button type="button" class="btn sky" id="salesTodayPdfBtn">Download Today's Report (PDF)</button>
+                    <button type="button" class="btn sky" id="salesTodayXlsBtn">Download Today's Report (Excel)</button>
+                    <button type="button" class="btn sales-delete-btn" id="btnDeleteAllProcessing">Delete All Processing</button>
+                </div>
+                <button type="button" class="btn" id="salesRefresh">Refresh</button>
+            </div>
+
+            <!-- Today's Orders List -->
+            <div class="sales-main">
+                <div class="muted" style="margin-bottom:10px">
+                    Showing <b id="salesTodayCount">0</b> of today's orders. Click an order to see all item details.
+                </div>
+                <div id="salesOrderList" class="sales-list"></div>
+            </div>
+
+            <!-- Database Storage Monitor -->
+            <div class="db-monitor-bar">
+                <div class="db-monitor-top">
+                    <span>Database Storage Status</span>
+                    <span id="dbStorageLabel">Checking storage...</span>
+                </div>
+                <div class="db-progress-track">
+                    <div class="db-progress-fill" id="dbProgressFill"></div>
+                </div>
+            </div>
+
+            <!-- Cash Drawer / Payment Breakdown Dialog -->
+            <dialog id="dlgCashDrawer" style="width:min(94vw,480px)">
+                <div class="dlg">
+                    <h2>Cash Drawer &amp; Payment Breakdown</h2>
+                    <div class="pay-sum">
+                        <div><span>Total Cash in Drawer</span><b id="cdCash">Rs. 0.00</b></div>
+                        <div><span>Total Bank Transfer</span><b id="cdBank">Rs. 0.00</b></div>
+                        <div><span>Total Card Payments</span><b id="cdCard">Rs. 0.00</b></div>
+                        <div><span>Balance Given to Customers</span><b id="cdBalanceGiven">Rs. 0.00</b></div>
+                        <div><span>Theft / Shortage (if any)</span><b id="cdTheft">Rs. 0.00</b></div>
+                        <div><span>Total Final Sales</span><b id="cdTotalSales">Rs. 0.00</b></div>
+                    </div>
+                    <div class="actions" style="flex-wrap:wrap; gap:8px;">
+                        <button type="button" class="btn primary" id="cdPrintThermal">Print Thermal</button>
+                        <button type="button" class="btn sky" id="cdDownloadPdf">Download PDF</button>
+                        <button type="button" class="btn sky" id="cdDownloadXls">Download Excel</button>
+                        <button type="button" class="btn" data-close>Close</button>
+                    </div>
+                </div>
+            </dialog>
+
+            <!-- Thermal Bill Preview Dialog -->
+            <dialog id="dlgThermalPreview" style="width:min(94vw,380px)">
+                <div class="dlg">
+                    <h2>Thermal Bill Preview</h2>
+                    <div class="paper-wrap" id="thermalPreviewPaper"></div>
+                    <div class="actions">
+                        <button type="button" class="btn" data-close>Cancel</button>
+                        <button type="button" class="btn primary" id="btnThermalPrintConfirm">Print Thermal Bill</button>
+                    </div>
+                </div>
+            </dialog>
+
+            <!-- ===== BEAUTIFUL NOTICE POPUP (replaces window.alert) ===== -->
+            <dialog id="dlgNotice" class="ym-notice-dialog" style="width:min(92vw,420px)">
+                <div class="dlg ym-notice">
+                    <div class="ym-notice-icon" id="noticeIcon">ℹ️</div>
+                    <h2 id="noticeTitle">Notice</h2>
+                    <p class="ym-notice-msg" id="noticeMsg"></p>
+                    <div class="actions">
+                        <button type="button" class="btn primary" id="noticeOk">OK</button>
+                    </div>
+                </div>
+            </dialog>
         </section>
 
         <section class="panel" id="calculator">
@@ -211,8 +514,7 @@
                 <div class="calc-display">
                     <div class="calc-top">
                         <button class="calc-back" data-key="back" type="button" aria-label="Delete last entry">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
                                 <path d="m17 9-5 6M12 9l5 6" />
                             </svg>
@@ -247,41 +549,35 @@
             </div>
         </section>
 
-        <section class="panel" id="history">
-            <h1>History</h1>
-            <p>This page is for the history. Past records will be shown here.</p>
-        </section>
-
-        <section class="panel" id="other">
-            <h1>Other</h1>
-            <p>This page is for other information about Y.M Polythene.</p>
-        </section>
-
         <section class="panel" id="loggedout">
             <h1>Logged out</h1>
             <p>You have been logged out of Y.M Polythene.</p>
             <p><a class="back" href="#dashboard">Back to Dashboard</a></p>
         </section>
-
     </main>
 
     <footer>
         <p>
             Designed by
-            <a href="https://kavinduakash.netlify.app" target="_blank" rel="noopener noreferrer" class="designer-link">
-                Kavindu Akash
-            </a>
-            on behalf of
-            <strong>Guruge Software Solutions</strong>.
+            <a href="https://kavinduakash.netlify.app" target="_blank" rel="noopener noreferrer" class="designer-link">Kavindu Akash</a>
+            on behalf of <strong>Guruge Software Solutions</strong>.
         </p>
     </footer>
 
     <div id="toast" role="status"></div>
     <div id="printArea"></div>
+    <div id="thermalPrintArea"></div>
 
+    <script type="module" src="./assets/js/login.js"></script>
     <script type="module" src="./assets/js/script.js"></script>
     <script src="./assets/js/calculator.js"></script>
     <script type="module" src="./assets/js/dashboard.js"></script>
+    <!-- Daily Auto-Cleanup (notify + report + delete + clickable reset timer) -->
+    <script type="module" src="./assets/js/cleanup.js"></script>
+    <!-- Total Sales & Report Script -->
+    <script type="module" src="./assets/js/sales.js"></script>
+    <!-- Phone side menu open/close -->
+    <script src="./assets/js/mobile-menu.js"></script>
 </body>
 
 </html>

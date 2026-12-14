@@ -1,0 +1,33 @@
+/* ===== LOGIN SCREEN (inside index.html) =====
+   Everything is scoped to #loginScreen so the dashboard styles are not affected. */
+#loginScreen { display: none; }
+html.locked #loginScreen { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 100; background: #fff; overflow-y: auto; }
+/* nobody logged in → the app itself is hidden */
+html.locked .topbar, html.locked main, html.locked footer, html.locked #toast, html.locked #printArea { display: none !important; }
+
+#loginScreen .login-wrap { flex: 1; display: grid; place-items: center; padding: 2rem 1rem; }
+#loginScreen .login-card { width: min(100%, 420px); background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2rem 1.75rem; box-shadow: 0 4px 20px rgba(11, 42, 74, .06); }
+#loginScreen .login-brand { display: flex; justify-content: center; margin-bottom: 1.2rem; }
+#loginScreen .login-brand img { height: 85px; width: auto; max-width: 260px; object-fit: contain; display: block; }
+#loginScreen .login-brand-text { font-weight: 600; font-size: 1.5rem; color: var(--navy); }
+#loginScreen h1 { font-size: 1.5rem; margin: 0 0 .4rem; }
+#loginScreen .login-sub { margin: 0 0 1.3rem; font-size: .9rem; }
+#loginScreen #loginForm { display: grid; gap: 1rem; }
+#loginScreen .login-foot { margin: 0; padding: 1.25rem; text-align: center; border-top: 1px solid var(--line); font-size: .85rem; }
+
+#loginScreen .lbl { display: grid; gap: .25rem; font-size: .8rem; font-weight: 500; color: var(--muted); }
+#loginScreen .fld { font: inherit; font-size: .92rem; width: 100%; padding: .55em .8em; border: 1.5px solid #cfdeea; border-radius: 10px; background: #fff; color: var(--ink); }
+#loginScreen .fld:focus-visible, #loginScreen .btn:focus-visible, #loginScreen .pw-toggle:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+#loginScreen .pw { position: relative; display: block; }
+#loginScreen .pw .fld { padding-right: 4.6rem; }
+#loginScreen .pw-toggle { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); font: inherit; font-size: .8rem; font-weight: 500; color: var(--navy); background: var(--tint); border: 0; border-radius: 8px; padding: .3em .8em; cursor: pointer; }
+#loginScreen .pw-toggle:hover { background: #dcebf6; }
+
+#loginScreen .btn { font: inherit; font-size: .95rem; font-weight: 500; cursor: pointer; padding: .65em 1.2em; border-radius: 10px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); transition: background .15s, transform .1s; }
+#loginScreen .btn.primary { background: var(--navy); color: #fff; }
+#loginScreen .btn.primary:hover { background: #12406f; }
+#loginScreen .btn:active { transform: scale(.97); }
+#loginScreen .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+#loginScreen .theft { background: #fef2f2; border: 1.5px solid #e11d48; color: #9f1239; border-radius: 10px; padding: .7rem .9rem; font-size: .88rem; line-height: 1.5; }
+#loginScreen [hidden] { display: none !important; }
